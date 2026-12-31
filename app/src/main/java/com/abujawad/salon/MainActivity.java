@@ -117,6 +117,8 @@ public class MainActivity extends Activity {
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(19);
+        b.setTextColor(Color.parseColor("#F3E3C3"));
+        b.setBackgroundResource(com.abujawad.salon.R.drawable.btn_bg);
         b.setContentDescription(hint == null ? label : hint);
         b.setMinHeight(dp(60));
         b.setOnClickListener(click);
@@ -150,6 +152,17 @@ public class MainActivity extends Activity {
     }
 
     // ---------- home ----------
+
+    /** A message the shop can read, not only hear. Speech follows the switch; the screen always shows it. */
+    private void notice(final String text) {
+        clear();
+        addAll(heading("ملاحظة"), body(text),
+                button("رجوع", "رجوع إلى الرئيسية", new View.OnClickListener() {
+                    @Override public void onClick(View v) { showHome(); }
+                }));
+        say(text);
+        announce(text);
+    }
 
     private void showHome() {
         backAction = null;
@@ -201,7 +214,7 @@ public class MainActivity extends Activity {
             announce("افتح الكاميرا. وجّه الهاتف إلى وجه الزبون من الأمام، على مستوى العينين.");
             startActivityForResult(i, REQ_CAMERA);
         } catch (Exception e) {
-            say("لم أستطع فتح الكاميرا على هذا الجهاز. جرّب زر اختيار صورة من الجهاز.");
+            notice("لم أستطع فتح الكاميرا على هذا الجهاز. جرّب زر اختيار صورة من الجهاز.");
         }
     }
 
@@ -236,15 +249,13 @@ public class MainActivity extends Activity {
                 bmp = null;
             }
             if (bmp == null) {
-                say("لم أستطع قراءة الصورة. جرّب صورة أخرى.");
-                showHome();
+                notice("لم أستطع قراءة الصورة. جرّب صورة أخرى.");
                 return;
             }
             photoJpeg = toJpeg(bmp);
             startAnalysis(bmp);
         } catch (Exception e) {
-            say("صار خطأ في قراءة الصورة. جرّب صورة أخرى.");
-            showHome();
+            notice("صار خطأ في قراءة الصورة. جرّب صورة أخرى.");
         }
     }
 
@@ -316,15 +327,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         if (err != null) {
-                            clear();
-                            addAll(heading("ما قدرت أكمل"), body(err),
-                                    button("جرّب صورة أخرى", "جرّب صورة أخرى", new View.OnClickListener() {
-                                        @Override public void onClick(View v) { shoot(); }
-                                    }),
-                                    button("رجوع", "رجوع إلى الرئيسية", new View.OnClickListener() {
-                                        @Override public void onClick(View v) { showHome(); }
-                                    }));
-                            say(err);
+                            showFailure(err);
                             return;
                         }
                         ranked = Recommender.ranked(profile);
@@ -364,6 +367,7 @@ public class MainActivity extends Activity {
                         if (shown >= ranked.size()) {
                             say("ما بقي قصص أخرى مناسبة. جرّب صورة زبون ثاني.");
                             announce("انتهت القصص المناسبة");
+                            root.addView(body("ما بقي قصص أخرى مناسبة لهذا الوجه. جرّب صورة زبون ثاني."));
                             return;
                         }
                         addNext(true);
@@ -396,12 +400,24 @@ public class MainActivity extends Activity {
             lp.topMargin = dp(14);
             card.setLayoutParams(lp);
 
+            Photos.Pick thumb = Photos.forCut(this, c.id, profile);
+            if (thumb != null) {
+                ImageView iv = new ImageView(this);
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                iv.setContentDescription("صورة قصة " + c.name);
+                iv.setImageBitmap(thumb.bmp);
+                LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(230));
+                ip.bottomMargin = dp(10);
+                iv.setLayoutParams(ip);
+                card.addView(iv);
+            }
             TextView name = heading(c.name);
             name.setTextSize(22);
             card.addView(name);
             TextView why = body(c.reasonFor(profile));
             card.addView(why);
-            Button open = button("اسمع الشرح كاملاً", "شرح قصة " + c.name, new View.OnClickListener() {
+            Button open = button("افتح القصة", "شرح قصة " + c.name, new View.OnClickListener() {
                 @Override public void onClick(View v) { showDetail(c); }
             });
             card.addView(open);
@@ -468,6 +484,43 @@ public class MainActivity extends Activity {
     }
 
     // ---------- try-on ----------
+
+    /** Visible for the screenshot pass: settings, and the key guide on its own. */
+    public void showSettingsForTest() {
+        showSettings();
+    }
+
+    public void showKeyGuideForTest() {
+        showKeyGuide();
+    }
+
+    /** Visible for the screenshot pass: the two failure screens, with their real text. */
+    public void showFailureForTest(String message) {
+        showFailure(message);
+    }
+
+    /** What the shop sees when the reading cannot be made: the reason, and the way forward. */
+    private void showFailure(String message) {
+        clear();
+        backAction = new Runnable() { @Override public void run() { showHome(); } };
+        addAll(heading("ما قدرت أكمل"), body(message),
+                button("جرّب صورة أخرى", "جرّب صورة أخرى", new View.OnClickListener() {
+                    @Override public void onClick(View v) { shoot(); }
+                }),
+                button("اختر صورة من الجهاز", "اختر صورة موجودة على الجهاز", new View.OnClickListener() {
+                    @Override public void onClick(View v) { pick(); }
+                }),
+                button("رجوع", "رجوع إلى الرئيسية", new View.OnClickListener() {
+                    @Override public void onClick(View v) { showHome(); }
+                }));
+        say(message);
+        announce(message);
+    }
+
+    /** Visible for the screenshot pass: the "reading the face" screen. */
+    public void showBusyForTest() {
+        busy("أحلّل الوجه والشعر...");
+    }
 
     /** Visible for the JVM smoke test: the results screen with a known reading. */
     public void showResultsForTest(String face, String hair, String volume, String hairline) {
@@ -584,9 +637,9 @@ public class MainActivity extends Activity {
             FileOutputStream fos = new FileOutputStream(f);
             bmp.compress(Bitmap.CompressFormat.JPEG, 92, fos);
             fos.close();
-            say("حفظت الصورة في مجلد الصور، باسم أبو جواد.");
+            notice("حفظت الصورة في مجلد الصور، باسم أبو جواد.");
         } catch (Exception e) {
-            say("ما قدرت أحفظ الصورة. قد يحتاج التطبيق إذن التخزين.");
+            notice("ما قدرت أحفظ الصورة. قد يحتاج التطبيق إذن التخزين.");
         }
     }
 
@@ -603,9 +656,14 @@ public class MainActivity extends Activity {
         key.setHint("الصق المفتاح هنا");
         key.setText(prefs.ownKey());
         key.setTextSize(16);
+        key.setTextColor(Color.WHITE);
+        key.setHintTextColor(Color.parseColor("#9E9E9E"));
+        key.setBackgroundResource(com.abujawad.salon.R.drawable.btn_bg);
+        key.setPadding(dp(14), dp(12), dp(14), dp(12));
         key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         key.setContentDescription("مفتاحك الخاص");
         root.addView(key);
+        addAll(body("اضغط على المربع أعلاه والصق المفتاح، ثم اضغط «احفظ المفتاح»."));
         addAll(button("احفظ المفتاح", "حفظ المفتاح على هذا الجهاز", new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         prefs.setOwnKey(key.getText().toString());
@@ -632,8 +690,9 @@ public class MainActivity extends Activity {
                     @Override public void onClick(View v) { changeRate(-20); }
                 }));
 
-        addAll(button(prefs.autoSpeak() ? "الإعلان التلقائي: مفعّل" : "الإعلان التلقائي: متوقف",
-                "تشغيل أو إيقاف الكلام التلقائي", new View.OnClickListener() {
+        addAll(body("التطبيق ساكت في الأصل. شغّل «نطق الوصف» إذا أردت أن يقرأ الشرح بصوت مسموع."));
+        addAll(button(prefs.autoSpeak() ? "نطق الوصف: مفعّل" : "نطق الوصف: متوقف",
+                "تشغيل أو إيقاف نطق الوصف", new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         prefs.setAutoSpeak(!prefs.autoSpeak());
                         showSettings();
@@ -669,7 +728,7 @@ public class MainActivity extends Activity {
                 }
                 final String t = text;
                 runOnUiThread(new Runnable() {
-                    @Override public void run() { say(t); announce(t); }
+                    @Override public void run() { notice(t); }
                 });
             }
         }).start();
