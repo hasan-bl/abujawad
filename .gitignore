@@ -1,0 +1,6 @@
+
+# signing material never enters the repo (it lives in ../abujawad-keys)
+keys/
+*.jks
+*.keystore
+storepass*
