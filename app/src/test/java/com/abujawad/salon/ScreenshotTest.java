@@ -46,6 +46,18 @@ public class ScreenshotTest {
         System.out.println("SHOT " + out.getAbsolutePath() + " " + out.length() + " bytes");
     }
 
+    private static android.widget.ScrollView findScroll(View v) {
+        if (v instanceof android.widget.ScrollView) return (android.widget.ScrollView) v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.widget.ScrollView s = findScroll(g.getChildAt(i));
+                if (s != null) return s;
+            }
+        }
+        return null;
+    }
+
     @Test
     public void everyScreenAsPixels() throws Exception {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
@@ -55,6 +67,16 @@ public class ScreenshotTest {
         shoot(a, "2-reading");
         a.showResultsForTest("round", "straight", "thick", "normal");
         shoot(a, "3-results");
+        // the same screen scrolled to its end, so the «زيدني قصّات» button is visible too
+        android.view.View rootView = a.getWindow().getDecorView();
+        android.widget.ScrollView sv = findScroll(rootView);
+        if (sv != null) {
+            sv.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY));
+            sv.layout(0, 0, W, H);
+            sv.scrollTo(0, sv.getChildAt(0).getHeight());
+        }
+        shoot(a, "3b-results-end");
         a.openCutForTest(0);
         shoot(a, "4-cut-detail");
         a.showSettingsForTest();
