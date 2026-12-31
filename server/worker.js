@@ -48,19 +48,19 @@ const ANALYSE_PROMPT =
   "خط الشعر: normal أو receding (متراجع) أو high (جبهة عالية).\n" +
   "اللحية: none أو stubble أو short أو full.\n" +
   "الفئة العمرية: young أو adult أو older.\n" +
-  "إن لم يكن في الصورة وجه رجل واضح، اجعل face_shape فارغاً واكتب في notes سبباً قصيراً بالعربية.\n" +
+  "إن لم يكن في الصورة وجه رجل واضح، اجعل face_shape يساوي none، والحقول الأخرى unknown، واكتب في notes سبباً قصيراً بالعربية.\n" +
   "اكتب notes جملة عربية واحدة قصيرة تصف ما تراه في الوجه والشعر، بلا مبالغة ولا تخمين.";
 
 const ANALYSE_SCHEMA = {
   type: "object",
   properties: {
-    face_shape: { type: "string", enum: ["oval", "round", "square", "rectangle", "heart", ""] },
-    hair_texture: { type: "string", enum: ["curly", "wavy", "straight", ""] },
-    hair_volume: { type: "string", enum: ["thick", "medium", "thin", ""] },
-    hair_length: { type: "string", enum: ["short", "medium", "long", ""] },
-    hairline: { type: "string", enum: ["normal", "receding", "high", ""] },
-    beard: { type: "string", enum: ["none", "stubble", "short", "full", ""] },
-    age_band: { type: "string", enum: ["young", "adult", "older", ""] },
+    face_shape: { type: "string", enum: ["oval", "round", "square", "rectangle", "heart", "none"] },
+    hair_texture: { type: "string", enum: ["curly", "wavy", "straight", "unknown"] },
+    hair_volume: { type: "string", enum: ["thick", "medium", "thin", "unknown"] },
+    hair_length: { type: "string", enum: ["short", "medium", "long", "unknown"] },
+    hairline: { type: "string", enum: ["normal", "receding", "high", "unknown"] },
+    beard: { type: "string", enum: ["none", "stubble", "short", "full", "unknown"] },
+    age_band: { type: "string", enum: ["young", "adult", "older", "unknown"] },
     notes: { type: "string" },
   },
   required: ["face_shape", "hair_texture", "hair_volume", "hair_length", "hairline", "beard", "age_band", "notes"],
@@ -595,10 +595,46 @@ async function serveAnalyse(request, env) {
   return json({ error: "upstream", text: "تعذّر تحليل الصورة الآن. جرّب بعد قليل.", detail: last, attempts, remaining, limit }, 502);
 }
 
+
+// ---- release download for the barbershop app (its own path; /nawal/ is untouched) ----
+// The APK itself lives on the app's GitHub release; this only hands it to a phone that cannot take
+// a file over WhatsApp. The path can never collide with Ibsar's releases.
+const APP_REPO = "hasan-bl/abujawad";
+const APP_RELEASE = "v1.0.0";
+const APP_APK = "AbuJawad-1.0.0.apk";
+
+async function serveApp(request, url) {
+  const name = (url.pathname.split("/").pop() || "").trim();
+  let file;
+  if (name === "latest.apk") file = APP_APK;
+  else if (/^AbuJawad-[0-9]{1,3}(\.[0-9]{1,3}){1,3}\.apk$/.test(name)) file = name;
+  else return json({ error: "not_found", text: "الملف غير موجود." }, 404);
+
+  const source = `https://github.com/${APP_REPO}/releases/download/${APP_RELEASE}/${file}`;
+  const headers = {};
+  const range = request.headers.get("range");
+  if (range) headers["range"] = range;
+  const upstream = await fetch(source, { headers, redirect: "follow" });
+  if (upstream.status !== 200 && upstream.status !== 206) {
+    return json({ error: "unavailable", text: "الملف غير متوفر الآن. جرّب بعد قليل." }, 502);
+  }
+  const out = new Headers();
+  out.set("content-type", "application/vnd.android.package-archive");
+  out.set("content-disposition", `attachment; filename="${file}"`);
+  out.set("cache-control", "public, max-age=60");
+  const length = upstream.headers.get("content-length");
+  if (length) out.set("content-length", length);
+  const contentRange = upstream.headers.get("content-range");
+  if (contentRange) out.set("content-range", contentRange);
+  out.set("accept-ranges", "bytes");
+  return new Response(upstream.body, { status: upstream.status, headers: out });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" || request.method === "HEAD") {
+      if (url.pathname.startsWith("/abujawad/")) return serveApp(request, url);
       if (url.pathname === "/quota") return serveQuota(request, env);
       return json({ ok: true });
     }
