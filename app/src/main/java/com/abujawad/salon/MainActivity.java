@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
     private TextView heading(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextSize(26);
+        t.setTextSize(29);
         t.setTextColor(Color.parseColor("#F5D9A0"));
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setPadding(0, dp(6), 0, dp(10));
@@ -105,9 +105,9 @@ public class MainActivity extends Activity {
     private TextView body(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextSize(18);
+        t.setTextSize(20);
         t.setTextColor(Color.WHITE);
-        t.setLineSpacing(dp(4), 1f);
+        t.setLineSpacing(dp(6), 1f);
         t.setPadding(0, dp(4), 0, dp(10));
         return t;
     }
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(19);
+        b.setTextSize(21);
         b.setTextColor(Color.parseColor("#F3E3C3"));
         b.setBackgroundResource(com.abujawad.salon.R.drawable.btn_bg);
         b.setContentDescription(hint == null ? label : hint);
@@ -168,7 +168,7 @@ public class MainActivity extends Activity {
         backAction = null;
         clear();
         addAll(heading("المعلم أبو جواد"),
-                body("صوّر الزبون، وأقرأ له شكل وجهه وشعره، وأعرض عليه قصصاً تناسبه، واحدة واحدة، وكل ما طلبت زيادة زدت."));
+                body("صوّر الزبون، وأقرأ له شكل وجهه وشعره، وأعرض عليه قصّات تناسبه، واحدة واحدة، وكل ما طلبت زيادة زدت."));
         addAll(button("صوّر الزبون", "صوّر الزبون بالكاميرا", new View.OnClickListener() {
                     @Override public void onClick(View v) { shoot(); }
                 }),
@@ -188,11 +188,11 @@ public class MainActivity extends Activity {
         backAction = new Runnable() { @Override public void run() { showHome(); } };
         clear();
         addAll(heading("كيف يعمل"),
-                body("١. تصوّر وجه الزبون من الأمام، على مستوى العينين، في ضوء واضح، بلا قبعة."),
+                body("١. صوّر وجه الزبون من الأمام، على مستوى العينين، في ضوء واضح، بلا قبعة."),
                 body("٢. أرسل الصورة إلى خدمة التحليل، وأقرأ منها: شكل الوجه، وملمس الشعر وكثافته، وخط الشعر، واللحية."),
-                body("٣. أعرض عليك أول ثلاث قصص تناسب ما قرأته، لكل قصة اسمها وسبب اختيارها بصوت مسموع."),
-                body("٤. زر «زيدني قصصاً» يعطيك ثلاثاً غيرها، حتى تنتهي القصص المناسبة."),
-                body("٥. في كل قصة تجد ما تقوله للحلاق، وكيف تُعتنى."),
+                body("٣. أعرض عليك أول ثلاث قصّات تناسب ما قرأته، لكل قصّة اسمها وسبب اختيارها مكتوباً على الشاشة."),
+                body("٤. زر «زيدني قصّات» يعطيك ثلاثاً غيرها، حتى تنتهي القصّات المناسبة."),
+                body("٥. في كل قصّة تجد ما تقوله للحلاق، وكيف تُعتنى."),
                 body("ملاحظة صريحة: قراءة الوجه من صورة تقدير، وقد تحتاج عين الحلاق. التطبيق لا يستبدل الحلاق."),
                 button("رجوع", "رجوع إلى الرئيسية", new View.OnClickListener() {
                     @Override public void onClick(View v) { showHome(); }
@@ -360,14 +360,14 @@ public class MainActivity extends Activity {
         if (profile.notes != null && profile.notes.length() > 0) {
             addAll(body(profile.notes));
         }
-        addAll(heading("قصص تناسبه"));
+        addAll(heading("قصّات تناسبه"));
         addNext(false);
-        addAll(button("زيدني قصصاً", "أعطني ثلاث قصص أخرى", new View.OnClickListener() {
+        addAll(button("زيدني قصّات", "أعطني ثلاث قصّات أخرى", new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         if (shown >= ranked.size()) {
-                            say("ما بقي قصص أخرى مناسبة. جرّب صورة زبون ثاني.");
-                            announce("انتهت القصص المناسبة");
-                            root.addView(body("ما بقي قصص أخرى مناسبة لهذا الوجه. جرّب صورة زبون ثاني."));
+                            say("ما بقي قصّات أخرى مناسبة. جرّب صورة زبون ثاني.");
+                            announce("انتهت القصّات المناسبة");
+                            root.addView(body("ما بقي قصّات أخرى مناسبة لهذا الوجه. جرّب صورة زبون ثاني."));
                             return;
                         }
                         addNext(true);
@@ -379,11 +379,11 @@ public class MainActivity extends Activity {
                 button("الإعدادات", "الإعدادات", new View.OnClickListener() {
                     @Override public void onClick(View v) { showSettings(); }
                 }),
-                button("تجريب القصة على وجهه", "تجريب القصة على صورة الزبون", new View.OnClickListener() {
+                button("تجريب القصّة على وجهه", "تجريب القصّة على صورة الزبون", new View.OnClickListener() {
                     @Override public void onClick(View v) { showTryOnGate(); }
                 }));
         if (first) {
-            say(summary + " أعرض عليك أول " + Math.min(PAGE, ranked.size()) + " قصص.");
+            say(summary + " أعرض عليك أول " + Math.min(PAGE, ranked.size()) + " قصّات.");
         }
     }
 
@@ -404,7 +404,7 @@ public class MainActivity extends Activity {
             if (thumb != null) {
                 ImageView iv = new ImageView(this);
                 iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                iv.setContentDescription("صورة قصة " + c.name);
+                iv.setContentDescription("صورة قصّة " + c.name);
                 iv.setImageBitmap(thumb.bmp);
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, dp(230));
@@ -413,11 +413,11 @@ public class MainActivity extends Activity {
                 card.addView(iv);
             }
             TextView name = heading(c.name);
-            name.setTextSize(22);
+            name.setTextSize(26);
             card.addView(name);
             TextView why = body(c.reasonFor(profile));
             card.addView(why);
-            Button open = button("افتح القصة", "شرح قصة " + c.name, new View.OnClickListener() {
+            Button open = button("افتح القصّة", "شرح قصّة " + c.name, new View.OnClickListener() {
                 @Override public void onClick(View v) { showDetail(c); }
             });
             card.addView(open);
@@ -428,13 +428,13 @@ public class MainActivity extends Activity {
             StringBuilder sb = new StringBuilder("زدت لك: ");
             for (Cut c : page) sb.append(c.name).append(". ");
             say(sb.toString());
-            announce("أضيفت قصص جديدة");
+            announce("أضيفت قصّات جديدة");
         }
         if (page.size() == 0 && shown == 0) {
-            root.addView(body("لم أجد قصة مناسبة بثقة. جرّب صورة أوضح، أو اختر للحلاق قصّة يحبها هو."));
+            root.addView(body("لم أجد قصّة مناسبة بثقة. جرّب صورة أوضح، أو اختر للحلاق قصّة يحبها هو."));
         }
         if (shown >= ranked.size()) {
-            root.addView(body("هذه كل القصص المناسبة لهذا الوجه."));
+            root.addView(body("هذه كل القصّات المناسبة لهذا الوجه."));
         }
         // keep buttons at the bottom: move focus helper
         root.setFocusableInTouchMode(true);
@@ -456,18 +456,18 @@ public class MainActivity extends Activity {
             addAll(picture(pick.bmp));
             addAll(body(pick.caption(c.name, profile)));
         } else {
-            addAll(body("ما عندي صورة لهذه القصة بعد، والوصف وحده يكفي للحلاق."));
+            addAll(body("ما عندي صورة لهذه القصّة بعد، والوصف وحده يكفي للحلاق."));
         }
         addAll(body("لماذا تناسبه: " + c.reasonFor(profile)),
                 body("قل للحلاق: " + c.barber),
                 body("العناية: " + c.care));
-        addAll(button("التالي", "القصة التالية", new View.OnClickListener() {
+        addAll(button("التالي", "القصّة التالية", new View.OnClickListener() {
                     @Override public void onClick(View v) { showNextAfter(c); }
                 }),
                 button("أعد الشرح", "أعد قراءة الشرح", new View.OnClickListener() {
                     @Override public void onClick(View v) { say(c.spoken()); }
                 }),
-                button("رجوع للقائمة", "رجوع إلى قائمة القصص", new View.OnClickListener() {
+                button("رجوع للقائمة", "رجوع إلى قائمة القصّات", new View.OnClickListener() {
                     @Override public void onClick(View v) { showResults(false); }
                 }));
         say(c.spoken());
@@ -478,7 +478,7 @@ public class MainActivity extends Activity {
         if (idx >= 0 && idx + 1 < ranked.size()) {
             showDetail(ranked.get(idx + 1));
         } else {
-            say("هذه آخر قصة مناسبة لهذا الوجه.");
+            say("هذه آخر قصّة مناسبة لهذا الوجه.");
             showResults(false);
         }
     }
@@ -553,7 +553,7 @@ public class MainActivity extends Activity {
         backAction = new Runnable() { @Override public void run() { showResults(false); } };
         clear();
         if (!prefs.hasOwnKey()) {
-            addAll(heading("تجريب القصة على وجه الزبون"),
+            addAll(heading("تجريب القصّة على وجه الزبون"),
                     body("هذه الميزة تحتاج مفتاحاً خاصاً بمحلك من جوجل."),
                     body("جوجل لا تعطي توليد الصور مجاناً: المفتاح المجاني لا يصنع صورة. لكن إذا أدخلت مفتاحاً عليه رصيد، يصير التجريب متاحاً هنا."),
                     body("المفتاح يبقى على جهازك أنت، ولا يُرسل إلى خدمتنا. والدفع يكون لحسابك أنت عند جوجل، لا لنا."),
@@ -564,18 +564,18 @@ public class MainActivity extends Activity {
                     button("افتح الإعدادات", "فتح الإعدادات لإدخال المفتاح", new View.OnClickListener() {
                         @Override public void onClick(View v) { showSettings(); }
                     }),
-                    button("رجوع", "رجوع إلى القصص", new View.OnClickListener() {
+                    button("رجوع", "رجوع إلى القصّات", new View.OnClickListener() {
                         @Override public void onClick(View v) { showResults(false); }
                     }));
-            say("تجريب القصة على وجه الزبون يحتاج مفتاحاً خاصاً بمحلك عليه رصيد من جوجل. اضغط كيف أحصل على مفتاح، وأشرح لك الخطوات.");
+            say("تجريب القصّة على وجه الزبون يحتاج مفتاحاً خاصاً بمحلك وفيه رصيد من جوجل. اضغط كيف أحصل على مفتاح، وأشرح لك الخطوات.");
             return;
         }
-        addAll(heading("تجريب القصة على وجه الزبون"),
-                body("مفتاحك موجود على هذا الجهاز. اختر قصة، وأصنع لك صورة الزبون بها."));
+        addAll(heading("تجريب القصّة على وجه الزبون"),
+                body("مفتاحك موجود على هذا الجهاز. اختر قصّة، وأصنع لك صورة الزبون بها."));
         int count = 0;
         for (final Cut c : ranked) {
             if (count >= 4) break;
-            addAll(button("جرّب: " + c.name, "تجريب قصة " + c.name, new View.OnClickListener() {
+            addAll(button("جرّب: " + c.name, "تجريب قصّة " + c.name, new View.OnClickListener() {
                 @Override public void onClick(View v) { runTryOn(c); }
             }));
             count++;
@@ -594,7 +594,7 @@ public class MainActivity extends Activity {
                 Bitmap result = null;
                 try {
                     result = TryOn.generate(prefs.ownKey(), photoJpeg, c);
-                    if (result == null) error = "لم تصل صورة من جوجل. جرّب مرة ثانية، أو جرّب قصة أخرى.";
+                    if (result == null) error = "لم تصل صورة من جوجل. جرّب مرة ثانية، أو جرّب قصّة أخرى.";
                 } catch (Exception e) {
                     error = TryOn.explain(e);
                 }
@@ -611,18 +611,18 @@ public class MainActivity extends Activity {
                             say(err);
                             return;
                         }
-                        addAll(heading("الزبون بقصة " + c.name), picture(bmp),
-                                body("هذه صورة الزبون نفسه بعد القصة. احفظها إن أردت."),
+                        addAll(heading("الزبون بقصّة " + c.name), picture(bmp),
+                                body("هذه صورة الزبون نفسه بعد القصّة. احفظها إن أردت."),
                                 button("احفظ الصورة في الجهاز", "احفظ الصورة", new View.OnClickListener() {
                                     @Override public void onClick(View v) { saveBitmap(bmp, c); }
                                 }),
-                                button("قصّة أخرى", "جرّب قصة أخرى", new View.OnClickListener() {
+                                button("قصّة أخرى", "جرّب قصّة أخرى", new View.OnClickListener() {
                                     @Override public void onClick(View v) { showTryOnGate(); }
                                 }),
-                                button("رجوع", "رجوع إلى القصص", new View.OnClickListener() {
+                                button("رجوع", "رجوع إلى القصّات", new View.OnClickListener() {
                                     @Override public void onClick(View v) { showResults(false); }
                                 }));
-                        say("هذه صورة الزبون بقصة " + c.name + ". الصورة على الشاشة.");
+                        say("هذه صورة الزبون بقصّة " + c.name + ". الصورة على الشاشة.");
                     }
                 });
             }
@@ -651,7 +651,7 @@ public class MainActivity extends Activity {
         addAll(heading("الإعدادات"));
 
         addAll(body("مفتاحك الخاص (اختياري)"));
-        addAll(body("مفتاح من جوجل لمحلك. يُستخدم فقط لتجريب القصة على صورة الزبون. يبقى على هذا الجهاز ولا يُرسل إلى خدمتنا."));
+        addAll(body("مفتاح من جوجل لمحلك. يُستخدم فقط لتجريب القصّة على صورة الزبون. يبقى على هذا الجهاز ولا يُرسل إلى خدمتنا."));
         final EditText key = new EditText(this);
         key.setHint("الصق المفتاح هنا");
         key.setText(prefs.ownKey());
@@ -722,7 +722,7 @@ public class MainActivity extends Activity {
                 try {
                     Net.Reply r = Net.get(BASE + "/quota", prefs.token(), 20000);
                     JSONObject o = new JSONObject(r.body);
-                    text = o.optString("text", "ما وصلت حصتك.");
+                    text = o.optString("text", "ما قدرت أقرأ حصتك الآن. تأكد من الإنترنت وجرّب مرة ثانية.");
                 } catch (Exception e) {
                     text = "تعذّر قراءة الحصة. تأكد من الإنترنت.";
                 }
