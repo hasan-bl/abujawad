@@ -85,18 +85,18 @@ public class FlowTest {
         String first = text(a);
         assertTrue("the reading is spoken on screen", first.contains("شكل الوجه: دائري"));
         assertTrue("a round face is named", first.contains("دائري"));
-        assertEquals("three cuts at first", 3, countButtons(a.getWindow().getDecorView(), "اسمع الشرح كاملاً"));
+        assertEquals("three cuts at first", 3, countButtons(a.getWindow().getDecorView(), "افتح القصة"));
 
         Button more = find(a.getWindow().getDecorView(), "زيدني قصصاً");
         assertNotNull("the more button is there", more);
         more.performClick();
-        assertEquals("three more cuts after one tap", 6, countButtons(a.getWindow().getDecorView(), "اسمع الشرح كاملاً"));
+        assertEquals("three more cuts after one tap", 6, countButtons(a.getWindow().getDecorView(), "افتح القصة"));
 
         for (int i = 0; i < 4; i++) {
             Button again = find(a.getWindow().getDecorView(), "زيدني قصصاً");
             if (again != null) again.performClick();
         }
-        int all = countButtons(a.getWindow().getDecorView(), "اسمع الشرح كاملاً");
+        int all = countButtons(a.getWindow().getDecorView(), "افتح القصة");
         assertTrue("paging never repeats: at most sixteen cuts", all <= 16);
         assertTrue("paging keeps adding", all >= 15);
     }
@@ -105,7 +105,7 @@ public class FlowTest {
     public void detailScreenHasAPhotoAndTheReasonAndTheBarberLine() {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         a.showResultsForTest("round", "curly", "thick", "normal");
-        Button open = find(a.getWindow().getDecorView(), "اسمع الشرح كاملاً");
+        Button open = find(a.getWindow().getDecorView(), "افتح القصة");
         assertNotNull(open);
         open.performClick();
         String t = text(a);
