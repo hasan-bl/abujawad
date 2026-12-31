@@ -25,6 +25,9 @@ const CONFIG = {
   registrationsPerIpDay: 5,
   registrationsPerDay: 200,
   analysePerDay: 60,
+  // The whole app can never take more than this much of the shared key's daily budget, so a busy
+  // barbershop cannot starve Ibsar. The rest of the project's quota stays with Ibsar.
+  analyseGlobalPerDay: 120,
   analysePerMinute: 8,
   analyseMs: 25_000,
   analyseModelMs: 20_000,
@@ -539,6 +542,14 @@ async function serveAnalyse(request, env) {
   if (rate && Number(rate.count) > cfg(env, "analysePerMinute")) {
     return salonTooMany("طلبات كثيرة بسرعة. استنى دقيقة وجرّب.", 60, Math.max(0, limit - usedBefore), limit);
   }
+  const globalKey = "analyse:global";
+  const globalUsed = await counterValue(env, day, globalKey);
+  if (globalUsed >= cfg(env, "analyseGlobalPerDay")) {
+    return salonTooMany(
+      `وصلت خدمة التحليل حدّها اليومي. بترجع بعد ${arabicWait(secondsToMidnight(now))}.`,
+      secondsToMidnight(now), Math.max(0, limit - usedBefore), limit,
+    );
+  }
   const allowed = await bumpCounter(env, day, counterKey, limit);
   if (!allowed) {
     return salonTooMany(
@@ -546,6 +557,7 @@ async function serveAnalyse(request, env) {
       secondsToMidnight(now), 0, limit,
     );
   }
+  await bumpCounter(env, day, globalKey, cfg(env, "analyseGlobalPerDay"));
   const remaining = Math.max(0, limit - (usedBefore + 1));
 
   const payload = JSON.stringify({
