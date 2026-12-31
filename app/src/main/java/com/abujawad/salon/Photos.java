@@ -37,7 +37,7 @@ public final class Photos {
             sb.append("الصورة لرجل ");
             if (face != null && face.length() > 0) sb.append("بوجه ").append(Profile.faceAr(face)).append(" ");
             if (hair != null && hair.length() > 0) sb.append("وشعر ").append(Profile.hairAr(hair)).append(" ");
-            sb.append("بقصة ").append(cutName).append("، وليست صورة الزبون. ");
+            sb.append("بقصّة ").append(cutName).append("، وليست صورة الزبون. ");
             boolean faceSame = p != null && p.face != null && p.face.length() > 0 && p.face.equals(face);
             boolean hairSame = p != null && p.hair != null && p.hair.length() > 0 && p.hair.equals(hair);
             if (faceSame && hairSame) {
@@ -49,8 +49,8 @@ public final class Photos {
             } else {
                 sb.append("وهذه أقرب صورة متوفرة.");
             }
-            if ("profile".equals(view)) sb.append(" والصورة جانبية تُظهر القصة من الجنب.");
-            if ("back".equals(view)) sb.append(" والصورة من الخلف تُظهر القصة من ورا.");
+            if ("profile".equals(view)) sb.append(" والصورة جانبية تُظهر القصّة من الجنب.");
+            if ("back".equals(view)) sb.append(" والصورة من الخلف تُظهر القصّة من ورا.");
             return sb.toString();
         }
     }
