@@ -27,6 +27,6 @@ public final class Prefs {
     public int speechRate() { return sp.getInt("speechRate", 100); }
     public void setSpeechRate(int v) { sp.edit().putInt("speechRate", v).apply(); }
 
-    public boolean autoSpeak() { return sp.getBoolean("autoSpeak", true); }
+    public boolean autoSpeak() { return sp.getBoolean("autoSpeak", false); }
     public void setAutoSpeak(boolean v) { sp.edit().putBoolean("autoSpeak", v).apply(); }
 }
