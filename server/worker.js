@@ -611,18 +611,19 @@ async function serveAnalyse(request, env) {
 // ---- release download for the barbershop app (its own path; /nawal/ is untouched) ----
 // The APK itself lives on the app's GitHub release; this only hands it to a phone that cannot take
 // a file over WhatsApp. The path can never collide with Ibsar's releases.
+// The asset name is fixed on every release (AbuJawad.apk), so this route follows the newest release
+// by itself and never needs redeploying when a version ships.
 const APP_REPO = "hasan-bl/abujawad";
-const APP_RELEASE = "v1.0.0";
-const APP_APK = "AbuJawad-1.0.0.apk";
+const APP_APK = "AbuJawad.apk";
 
 async function serveApp(request, url) {
   const name = (url.pathname.split("/").pop() || "").trim();
   let file;
   if (name === "latest.apk") file = APP_APK;
-  else if (/^AbuJawad-[0-9]{1,3}(\.[0-9]{1,3}){1,3}\.apk$/.test(name)) file = name;
+  else if (/^AbuJawad(-[0-9]{1,3}(\.[0-9]{1,3}){1,3})?\.apk$/.test(name)) file = APP_APK;
   else return json({ error: "not_found", text: "الملف غير موجود." }, 404);
 
-  const source = `https://github.com/${APP_REPO}/releases/download/${APP_RELEASE}/${file}`;
+  const source = `https://github.com/${APP_REPO}/releases/latest/download/${file}`;
   const headers = {};
   const range = request.headers.get("range");
   if (range) headers["range"] = range;
